@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>McDonald's | I'm Lovin' It</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <style>
+        @layer base {
+            body {
+                font-family: 'DM Sans', sans-serif;
+                background-color: #FFF8F0;
+                color: #1c1917;
+                scroll-behavior: smooth;
+            }
+            .font-display {
+                font-family: 'Bebas Neue', sans-serif;
+            }
+        }
+
+        .grain {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.05;
+        }
+
+        .diagonal-divider {
+            clip-path: polygon(0 0, 100% 5%, 100% 100%, 0 95%);
+        }
+
+        .diagonal-divider-reverse {
+            clip-path: polygon(0 5%, 100% 0, 100% 95%, 0 100%);
+        }
+
+        [x-cloak] { display: none !important; }
+
+        .mcd-red { color: #DA291C; }
+        .bg-mcd-red { background-color: #DA291C; }
+        .mcd-yellow { color: #FFC72C; }
+        .bg-mcd-yellow { background-color: #FFC72C; }
+        .bg-mcd-offwhite { background-color: #FFF8F0; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-up {
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .stagger-1 { animation-delay: 0.1s; }
+        .stagger-2 { animation-delay: 0.2s; }
+        .stagger-3 { animation-delay: 0.3s; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mcd: {
+                            red: '#DA291C',
+                            yellow: '#FFC72C',
+                            offwhite: '#FFF8F0',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body x-data="{ 
+    scrolled: false, 
+    mobileMenu: false,
+    activeCategory: 'All',
+    menuItems: [
+        { id: 1, name: 'Big Mac', price: '$5.99', category: 'Burgers', emoji: '🍔', color: 'bg-orange-100' },
+        { id: 2, name: 'Quarter Pounder', price: '$6.49', category: 'Burgers', emoji: '🍔', color: 'bg-orange-50' },
+        { id: 3, name: 'McChicken', price: '$4.29', category: 'Burgers', emoji: '🍗', color: 'bg-yellow-50' },
+        { id: 4, name: 'Coca-Cola', price: '$1.99', category: 'Drinks', emoji: '🥤', color: 'bg-red-50' },
+        { id: 5, name: 'Iced Coffee', price: '$2.49', category: 'Drinks', emoji: '☕', color: 'bg-stone-100' },
+        { id: 6, name: 'French Fries', price: '$2.99', category: 'Sides', emoji: '🍟', color: 'bg-yellow-100' },
+        { id: 7, name: 'McNuggets (10pc)', price: '$5.49', category: 'Sides', emoji: '🍗', color: 'bg-orange-100' },
+        { id: 8, name: 'Apple Pie', price: '$1.49', category: 'Desserts', emoji: '🥧', color: 'bg-red-50' },
+        { id: 9, name: 'McFlurry Oreo', price: '$3.99', category: 'Desserts', emoji: '🍦', color: 'bg-blue-50' },
+        { id: 10, name: 'Hot Fudge Sundae', price: '$2.79', category: 'Desserts', emoji: '🍨', color: 'bg-stone-50' }
+    ],
+    get filteredItems() {
+        if (this.activeCategory === 'All') return this.menuItems;
+        return this.menuItems.filter(i => i.category === this.activeCategory);
+    }
+}" @scroll.window="scrolled = (window.pageYOffset > 50)">
+
+    <!-- Navbar -->
+    <nav :class="scrolled ? 'bg-white shadow-md py-3' : 'bg-transparent py-6'" class="fixed top-0 left-0 w-full z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-12 h-12 bg-mcd-red rounded-full flex items-center justify-center shadow-lg transform -rotate-12">
+                    <span class="text-mcd-yellow font-display text-4xl leading-none mt-1">M</span>
+                </div>
+                <span class="font-display text-2xl tracking-tight hidden sm:block">McDONALD'S</span>
+            </div>
+
+            <div class="hidden md:flex items-center gap-10">
+                <a href="#menu" class="font-bold hover:text-mcd-red transition-colors uppercase tracking-widest text-sm">Menu</a>
+                <a href="#deals" class="font-bold hover:text-mcd-red transition-colors uppercase tracking-widest text-sm">Deals</a>
+                <a href="#app" class="font-bold hover:text-mcd-red transition-colors uppercase tracking-widest text-sm">App</a>
+                <a href="#locations" class="font-bold hover:text-mcd-red transition-colors uppercase tracking-widest text-sm">Locations</a>
+                <button class="bg-mcd-red text-white px-8 py-3 rounded-full font-bold hover:bg-red-700 transition-all shadow-lg hover:shadow-red-200 hover:-translate-y-1 active:scale-95">
+                    ORDER NOW
+                </button>
+            </div>
+
+            <button class="md:hidden" @click="mobileMenu = !mobileMenu">
+                <i data-lucide="menu" x-show="!mobileMenu"></i>
+                <i data-lucide="x" x-show="mobileMenu"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="mobileMenu" x-transition x-cloak class="absolute top-full left-0 w-full bg-white shadow-xl p-6 flex flex-col gap-6 md:hidden">
+            <a href="#menu" @click="mobileMenu = false" class="text-2xl font-display uppercase">Menu</a>
+            <a href="#deals" @click="mobileMenu = false" class="text-2xl font-display uppercase">Deals</a>
+            <a href="#app" @click="mobileMenu = false" class="text-2xl font-display uppercase">App</a>
+            <a href="#locations" @click="mobileMenu = false" class="text-2xl font-display uppercase">Locations</a>
+            <button class="bg-mcd-red text-white py-4 rounded-xl font-bold text-xl">ORDER NOW</button>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden bg-mcd-red pt-20">
+        <div class="absolute inset-0 grain pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-6 relative z-10 text-center">
+            <h1 class="font-display text-[15vw] md:text-[12vw] leading-[0.85] text-white uppercase mb-8 opacity-0 animate-fade-up stagger-1">
+                I'M LOVIN' <br>
+                <span class="text-mcd-yellow">IT.</span>
+            </h1>
+
+            <p class="text-white/80 text-xl md:text-2xl max-w-2xl mx-auto mb-12 font-medium opacity-0 animate-fade-up stagger-2">
+                The world's favorite burgers, fries, and more. <br class="hidden md:block">
+                Delivered fresh to your doorstep or ready for pickup.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center opacity-0 animate-fade-up stagger-3">
+                <button class="bg-mcd-yellow text-mcd-red px-10 py-5 rounded-2xl font-bold text-xl hover:scale-105 transition-transform shadow-2xl flex items-center justify-center gap-2">
+                    VIEW FULL MENU <i data-lucide="chevron-right"></i>
+                </button>
+                <button class="bg-white/10 backdrop-blur-md text-white border border-white/20 px-10 py-5 rounded-2xl font-bold text-xl hover:bg-white/20 transition-all">
+                    FIND A LOCATION
+                </button>
+            </div>
+        </div>
+
+        <!-- Floating Food Emojis -->
+        <div class="absolute top-1/4 right-[10%] text-8xl hidden lg:block animate-bounce" style="animation-duration: 3s;">🍔</div>
+        <div class="absolute bottom-1/4 left-[10%] text-8xl hidden lg:block animate-bounce" style="animation-duration: 4s;">🍟</div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="py-32 bg-mcd-offwhite relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+                <div>
+                    <h2 class="font-display text-7xl uppercase mb-4">Featured Menu</h2>
+                    <p class="text-stone-500 text-lg max-w-md">Fresh ingredients, bold flavors, and that classic taste you know and love.</p>
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    <template x-for="cat in ['All', 'Burgers', 'Drinks', 'Sides', 'Desserts']">
+                        <button
+                            @click="activeCategory = cat"
+                            :class="activeCategory === cat ? 'bg-mcd-red text-white shadow-lg' : 'bg-white text-stone-600 hover:bg-stone-100'"
+                            class="px-6 py-2 rounded-full font-bold transition-all"
+                            x-text="cat">
+                        </button>
+                    </template>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                <template x-for="item in filteredItems" :key="item.id">
+                    <div class="bg-white rounded-[2rem] p-6 shadow-sm hover:shadow-xl transition-all group border border-stone-100 hover:-translate-y-2 duration-300">
+                        <div :class="item.color" class="w-full aspect-square rounded-2xl flex items-center justify-center text-8xl mb-6 group-hover:scale-110 transition-transform duration-500" x-text="item.emoji"></div>
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-2xl" x-text="item.name"></h3>
+                            <span class="font-display text-2xl text-mcd-red" x-text="item.price"></span>
+                        </div>
+                        <p class="text-stone-400 text-sm mb-6 uppercase tracking-widest font-bold" x-text="item.category"></p>
+                        <button class="w-full bg-stone-900 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-mcd-red transition-colors">
+                            <i data-lucide="plus" size="20"></i> ADD TO ORDER
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deals Section -->
+    <section id="deals" class="py-32 bg-mcd-yellow diagonal-divider relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-8xl text-mcd-red uppercase">Exclusive Deals</h2>
+                <p class="text-mcd-red/80 font-bold text-xl">Save big with our latest mobile offers.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-mcd-red p-10 rounded-[3rem] text-white flex flex-col h-full shadow-2xl relative overflow-hidden group hover:scale-[1.02] transition-transform">
+                    <h3 class="font-display text-5xl mb-4 leading-none">Free Large Fries</h3>
+                    <p class="text-white/80 mb-8 flex-grow">With any $1 minimum purchase on the app.</p>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 mb-6">
+                        <p class="text-xs uppercase font-bold text-white/60 mb-1">Use Code</p>
+                        <p class="text-2xl font-mono font-bold tracking-widest">FRIES24</p>
+                    </div>
+                    <button class="bg-white text-stone-900 py-4 rounded-xl font-bold hover:bg-stone-100 transition-colors">REDEEM NOW</button>
+                </div>
+                <div class="bg-mcd-yellow border-4 border-mcd-red p-10 rounded-[3rem] text-mcd-red flex flex-col h-full shadow-2xl relative overflow-hidden group hover:scale-[1.02] transition-transform">
+                    <h3 class="font-display text-5xl mb-4 leading-none">BOGO Big Mac</h3>
+                    <p class="text-mcd-red/80 mb-8 flex-grow">Buy one Big Mac, get one for $1.</p>
+                    <div class="bg-mcd-red/10 backdrop-blur-md rounded-2xl p-4 border border-mcd-red/20 mb-6">
+                        <p class="text-xs uppercase font-bold text-mcd-red/60 mb-1">Use Code</p>
+                        <p class="text-2xl font-mono font-bold tracking-widest">BOGOMAC</p>
+                    </div>
+                    <button class="bg-mcd-red text-white py-4 rounded-xl font-bold hover:bg-red-700 transition-colors">REDEEM NOW</button>
+                </div>
+                <div class="bg-stone-800 p-10 rounded-[3rem] text-white flex flex-col h-full shadow-2xl relative overflow-hidden group hover:scale-[1.02] transition-transform">
+                    <h3 class="font-display text-5xl mb-4 leading-none">$2 Off Any Meal</h3>
+                    <p class="text-white/80 mb-8 flex-grow">Exclusive mobile offer for new users.</p>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20 mb-6">
+                        <p class="text-xs uppercase font-bold text-white/60 mb-1">Use Code</p>
+                        <p class="text-2xl font-mono font-bold tracking-widest">WELCOME2</p>
+                    </div>
+                    <button class="bg-white text-stone-900 py-4 rounded-xl font-bold hover:bg-stone-100 transition-colors">REDEEM NOW</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- App Section -->
+    <section id="app" class="py-32 bg-mcd-offwhite">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="bg-stone-900 rounded-[4rem] overflow-hidden flex flex-col lg:flex-row items-center">
+                <div class="p-12 lg:p-24 lg:w-1/2">
+                    <h2 class="font-display text-7xl text-white uppercase mb-6">Get the App, <br>Get the Rewards.</h2>
+                    <p class="text-stone-400 text-xl mb-12">Download the McDonald's app for exclusive deals, contactless ordering, and MyMcDonald's Rewards points on every purchase.</p>
+                    
+                    <div class="flex flex-wrap gap-4">
+                        <button class="bg-white text-stone-900 px-8 py-4 rounded-2xl font-bold flex items-center gap-3 hover:bg-mcd-yellow transition-colors">
+                            <i data-lucide="smartphone"></i> APP STORE
+                        </button>
+                        <button class="bg-white text-stone-900 px-8 py-4 rounded-2xl font-bold flex items-center gap-3 hover:bg-mcd-yellow transition-colors">
+                            <i data-lucide="smartphone"></i> GOOGLE PLAY
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="lg:w-1/2 h-[500px] lg:h-[700px] w-full relative flex items-center justify-center p-12">
+                    <div class="w-72 h-[550px] bg-stone-800 rounded-[3rem] border-8 border-stone-700 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-full h-full bg-mcd-red p-6 flex flex-col gap-4">
+                            <div class="w-12 h-12 bg-mcd-yellow rounded-full flex items-center justify-center mb-4">
+                                <span class="text-mcd-red font-display text-2xl">M</span>
+                            </div>
+                            <div class="w-full h-32 bg-white/10 rounded-2xl animate-pulse"></div>
+                            <div class="w-full h-12 bg-white/10 rounded-xl animate-pulse"></div>
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div class="aspect-square bg-white/10 rounded-2xl animate-pulse"></div>
+                                <div class="aspect-square bg-white/10 rounded-2xl animate-pulse"></div>
+                            </div>
+                        </div>
+                        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-stone-700 rounded-b-2xl"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Finder Section -->
+    <section id="locations" class="py-32 bg-white diagonal-divider-reverse">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <div class="w-20 h-20 bg-mcd-red rounded-3xl flex items-center justify-center mx-auto mb-8 rotate-12 shadow-xl">
+                <i data-lucide="map-pin" class="text-white" size="40"></i>
+            </div>
+            <h2 class="font-display text-7xl uppercase mb-6">Find a McDonald's</h2>
+            <p class="text-stone-500 text-xl mb-12">Hungry? Find the nearest Golden Arches and check for local hours and services.</p>
+            
+            <div class="relative max-w-2xl mx-auto">
+                <input type="text" placeholder="Enter zip code or city..." class="w-full bg-stone-100 border-none rounded-3xl px-8 py-6 text-xl focus:ring-4 focus:ring-mcd-yellow/50 transition-all outline-none">
+                <button class="absolute right-3 top-3 bottom-3 bg-mcd-red text-white px-8 rounded-2xl font-bold hover:bg-red-700 transition-colors flex items-center gap-2">
+                    <i data-lucide="search"></i> SEARCH
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-stone-900 text-white pt-24 pb-12">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-20">
+                <div>
+                    <div class="flex items-center gap-2 mb-8">
+                        <div class="w-10 h-10 bg-mcd-red rounded-full flex items-center justify-center">
+                            <span class="text-mcd-yellow font-display text-2xl">M</span>
+                        </div>
+                        <span class="font-display text-xl tracking-tight">McDONALD'S</span>
+                    </div>
+                    <p class="text-stone-500 mb-8">Serving up smiles and delicious moments since 1955. Join the family and taste the magic.</p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-mcd-red transition-colors"><i data-lucide="instagram" size="20"></i></a>
+                        <a href="#" class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-mcd-red transition-colors"><i data-lucide="twitter" size="20"></i></a>
+                        <a href="#" class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-mcd-red transition-colors"><i data-lucide="facebook" size="20"></i></a>
+                        <a href="#" class="w-10 h-10 bg-white/5 rounded-full flex items-center justify-center hover:bg-mcd-red transition-colors"><i data-lucide="youtube" size="20"></i></a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-8 uppercase tracking-widest text-sm text-mcd-yellow">Our Menu</h4>
+                    <ul class="flex flex-col gap-4 text-stone-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Burgers</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Chicken & Sandwiches</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Fries & Sides</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Happy Meal</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">McCafé</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-8 uppercase tracking-widest text-sm text-mcd-yellow">About Us</h4>
+                    <ul class="flex flex-col gap-4 text-stone-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Our History</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Leadership Team</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Franchising</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Investor Relations</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-bold mb-8 uppercase tracking-widest text-sm text-mcd-yellow">Support</h4>
+                    <ul class="flex flex-col gap-4 text-stone-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Mobile App Support</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Gift Cards</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Employment</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 text-stone-500 text-sm">
+                <p>© 2026 McDonald's. All Rights Reserved.</p>
+                <div class="flex gap-8">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
